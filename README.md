@@ -1,41 +1,32 @@
 # CROWD-Bridge
 
-CROWD-Bridge contains code, tables, figures, and trained model checkpoints for the manuscript on risk-aware, distributionally robust, ordinal learning and conformal evaluation for bridge decision support. The repository supports end-to-end reproducibility, including regeneration of plots and tables used in the paper.
+Condition at the next observed inspection and new-poor screening. The linked source is the US National Bridge Inventory as harmonised in [BridgeSpan 1.1.0](https://doi.org/10.5281/zenodo.24915907) by M. T. I. Talukder and M. H. Sajib (CC BY 4.0). The analysis selects fields and years, matches adjacent submissions and derives outcomes. It uses only 2019–2025.
 
-## What this repository includes
+## Reproduction
 
-The repository contains (i) trained model checkpoint files (`.pt`) stored via Git LFS, (ii) result spreadsheets (for example, `step7_metrics.xlsx`), and (iii) plotting scripts that export publication-ready EPS figures (for example, `figS1_paired_state_AUC_MAE.eps` and `figS2_raincloud_state_deltas.eps`).
+Run in a fresh directory with Python 3.12.10 and a compatible PyTorch installation. The measured environment used Windows 11, 64 GB RAM, 28 logical processors, an RTX A1000, torch 2.11.0+cu128, numpy 2.5.4, pandas 3.1.0, scipy 1.18.1, scikit-learn 1.9.1, statsmodels 0.15.0, requests 2.34.2 and Matplotlib. Use a CUDA build for acceleration. CPU execution is also supported. Allow space for intermediate tables. Commands run sequentially to bound memory.
 
-## Repository layout
+```
+python -m pip install -r requirements.txt
+python prepare.py
+python fit.py 2023 2024 2025 2025out
+python selection.py
+python evaluate.py
+python sensitivity.py
+python precision.py
+python verify.py
+python figures.py
+python tables.py
+```
 
-A typical layout follows this structure (names may vary by version):
+The download is about 313 MB. If Zenodo is unavailable, place the versioned bridgespan_panel_2016_2026_csv.zip in this directory before running prepare.py. The script checks its digest. Only read pickle files created locally by these commands. GPU operations, threading and library versions may affect fitted values. The measured concurrent run took 133, 209 and 224 seconds for the respective temporal fits and 22 seconds for the separate spatial fit, excluding preparation, screening ablation and reporting. Seeds are 71 for training, 73 for feature subsampling and propensity folds, 711 for tie order and 742 for cluster resampling.
 
-- `models/`  
-  Stores best checkpoints such as `A_DRO_best.pt`, `A_noDRO_best.pt`, `B_DRO_best.pt`, `B_noDRO_best.pt`.
-- `figures/`  
-  Stores exported figures (EPS/PDF/PNG), including supplementary figures.
-- `tables/`  
-  Stores LaTeX tables (`.tex`) or exported CSV/Excel tables used in the manuscript.
-- `scripts/` or root-level scripts  
-  Stores MATLAB/Python scripts for analysis and plotting (for example, `step7_stat_significance_plots_FIXED.m`).
-- `data/` (optional, depending on licensing)  
-  Stores raw/processed datasets or lightweight derived artifacts.
+## Inputs and outcomes
 
-## Requirements
+The parallel lists fields and names in prepare.py map source columns to internal names. D, S, B and C correspond to NBI items 58, 59, 60 and 62. Only numeric ratings 0–9 enter the minimum. N has a separate indicator. The state and trimmed submitted identifier must be unique in each file. The annual manifest counts rows before and after key exclusions. Invalid inspection dates precede reversed and same-month exclusions. Positive month gaps require ratings at both ends. A new-poor event requires an origin minimum of at least 5 and endpoint minimum of at most 4. Future gaps and outcomes never enter the input design.
 
-This project commonly uses:
+## Outputs
 
-- Git + Git LFS (required for `.pt` files)
-- MATLAB (for EPS plotting scripts, if MATLAB scripts exist in the repo)
-- Python (optional, if Python preprocessing/training scripts exist)
-- LaTeX (optional, for manuscript compilation)
+The root contains aggregate data so the final two commands also work without training. Table fragments use the manuscript class. Figures use vector PDF. The files framework, bridge, culvert and folds are conceptual. The remaining ten show measured data. Results.json (lowercase filename) contains the direct inputs for tables, many figures and the year-specific estimates. The precision plot reads pr.csv, retaining every recall increment. Event AP integrates precision over recall increments. Flow and months give annual accounting and all elapsed months. Selection and missing give jurisdiction-specific summaries. The year-named text files give encoded column order. Year-specific selection CSVs give feature counts across 30 draws. Coverage gives the denominators, widths and coverage for each jurisdiction. Strata reports within-list yields by current rating and state at each national budget. Blank entries indicate undefined quantities, including unbounded inverse precision. Tests gives the 16 paired tests. Sensitivity lists excluded pairs, excluded events, MAE and event AP after removing intervals above 60 months. Verify checks Holm adjustment independently, checks persistence and event identities, and reports random tie ranges and geographic counts.
 
-## Clone and download large files (Git LFS)
-
-This repository tracks model checkpoints using Git LFS. Use the commands below to ensure that Git downloads the `.pt` files correctly.
-
-```bash
-git lfs install
-git clone https://github.com/tipu0003/CROWD-Bridge.git
-cd CROWD-Bridge
-git lfs pull
+For results.json the model order within each array is N, poor cases, MAE, ROC AUC, all-poor AP, Brier, event AP and events. Budget rows use the metric order in strata.csv up to NNIHigh, followed by replacement count. Stateful group weighting and empirical risk minimisation use the same ordinal architecture. Physical denotes the reduced design. Forecasts are conditional on observable follow-up. No result measures causal safety or realised financial benefit.
