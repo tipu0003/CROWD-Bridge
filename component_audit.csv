@@ -1,0 +1,10 @@
+year,definition,events,captures5000
+2023,all,3976,521
+2023,no_baseline_for_any_poor_component,8,0
+2023,at_least_one_poor_component_without_baseline,9,0
+2024,all,3812,552
+2024,no_baseline_for_any_poor_component,3,0
+2024,at_least_one_poor_component_without_baseline,3,0
+2025,all,4102,569
+2025,no_baseline_for_any_poor_component,8,1
+2025,at_least_one_poor_component_without_baseline,8,1

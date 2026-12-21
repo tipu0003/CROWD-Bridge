@@ -84,8 +84,12 @@ save('events')
 a=plot()
 for k,c in zip(['DRO','Logit','Boost','Rating'],[navy,red,sea,gold]):
  import pandas as pd; T=pd.read_csv('pr.csv');x,y=T.loc[T.model==k,['recall','precision']].values.T
- a.step(x,y,where='post',label=k,color=c,lw=1.7)
-a.set(xlim=(0,1),ylim=(0,.20),xlabel='Recall',ylabel='Precision');a.legend()
+ assert np.isclose(y[0],R['sources'][1]/R['sources'][0])
+ a.step(x[:-1],y[:-1],where='post',label=k,color=c,lw=1.6)
+ a.plot([x[-2],0],[y[-2],y[-2]],color=c,lw=1.6)
+a.scatter(1,y[0],s=32,clip_on=False,zorder=8,color=navy)
+a.annotate('All candidates (1.43%)',xy=(1,y[0]),xytext=(.51,.115),fontsize=9.7,arrowprops=dict(arrowstyle='->',color=grey))
+a.set(xlim=(0,1),ylim=(0,.24),xlabel='Recall',ylabel='Precision');a.legend(ncol=2,loc='upper right')
 save('precision')
 a=plot()
 n,x,y,l,h=np.array(R['cal']).T
@@ -96,7 +100,7 @@ a.legend();a.set(xlabel='Mean predicted event risk (%)',ylabel='Observed events 
 save('calibration')
 a=plot()
 for k,c,m in zip(['Point','ERM','DRO','DROLocal'],[grey,red,navy,sea],'os^D'):
- line(years,[R[y]['cov'][k][3]*100 for y in years],k,c,m)
+ line(years,[R[y]['cov'][k][3]*100 for y in years],{'Point':'Singleton','DROLocal':'Local DRO'}.get(k,k),c,m)
 a.axhline(90,ls='--',color=grey);a.set(ylabel='Minimum coverage (%)',xlabel='Endpoint year');a.legend(bbox_to_anchor=(1,1))
 save('minimum')
 a=plot()

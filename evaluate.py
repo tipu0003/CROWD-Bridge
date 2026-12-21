@@ -56,7 +56,7 @@ for y in range(2020,2026):
    sel.append([y,g,s,len(z),z.r.mean(),(z.r<=4).mean(),z.age.median(),z.adt.median(),z.freq.median(),z.C.notna().mean()])
   for c in 'D S B C freq age adt length span width spans truck lat lon lag material owner'.split():
    na=b[c+'N'].sum() if c in list('DSBC') else 0
-   miss.append([y,g,c,len(b),na,b[c].isna().sum()-na])
+   miss.append([y,g,c,len(b),na,(b[c].isna()|b[c].eq('')).sum()-na])
  if y<2023:continue
  b=order(pd.read_pickle(f'{y}pred.pkl'))
  assert len(b)==len(a)
@@ -154,3 +154,4 @@ R['months']=a.gap[a.status=='later'].value_counts().to_dict()
 R['miss']=[r for r in miss if r[0]==2025 and r[1]=='all']
 def encode(x):return x.item()
 Path('results.json').write_text(json.dumps(R,default=encode,allow_nan=False))
+

@@ -14,6 +14,8 @@ python selection.py
 python evaluate.py
 python sensitivity.py
 python precision.py
+python component_checks.py
+python interval_sensitivity.py
 python verify.py
 python figures.py
 python tables.py
@@ -27,6 +29,12 @@ The parallel lists fields and names in prepare.py map source columns to internal
 
 ## Outputs
 
-The root contains aggregate data so the final two commands also work without training. Table fragments use the manuscript class. Figures use vector PDF. The files framework, bridge, culvert and folds are conceptual. The remaining ten show measured data. Results.json (lowercase filename) contains the direct inputs for tables, many figures and the year-specific estimates. The precision plot reads pr.csv, retaining every recall increment. Event AP integrates precision over recall increments. Flow and months give annual accounting and all elapsed months. Selection and missing give jurisdiction-specific summaries. The year-named text files give encoded column order. Year-specific selection CSVs give feature counts across 30 draws. Coverage gives the denominators, widths and coverage for each jurisdiction. Strata reports within-list yields by current rating and state at each national budget. Blank entries indicate undefined quantities, including unbounded inverse precision. Tests gives the 16 paired tests. Sensitivity lists excluded pairs, excluded events, MAE and event AP after removing intervals above 60 months. Verify checks Holm adjustment independently, checks persistence and event identities, and reports random tie ranges and geographic counts.
+The root contains aggregate data so the final two commands also work without training. Table fragments use the manuscript class. Figures use vector PDF. The files framework, bridge, culvert and folds are conceptual. The remaining ten show measured data. results.json contains the direct inputs for tables, many figures and the year-specific estimates. The precision plot reads pr.csv, retaining every recall increment. Event AP integrates precision over recall increments. Flow and months give annual accounting and all elapsed months. Selection and missing give jurisdiction-specific summaries. The year-named text files give encoded column order. Year-specific selection CSVs give feature counts across 30 draws. Coverage gives the denominators, widths and coverage for each jurisdiction. Strata reports within-list yields by current rating and state at each national budget. Blank entries indicate undefined quantities, including unbounded inverse precision. Tests gives the 16 paired tests. Sensitivity lists excluded pairs, excluded events, MAE and event AP after removing intervals above 60 months. Verify checks Holm adjustment independently, checks persistence and event identities, and reports random tie ranges and geographic counts.
 
 For results.json the model order within each array is N, poor cases, MAE, ROC AUC, all-poor AP, Brier, event AP and events. Budget rows use the metric order in strata.csv up to NNIHigh, followed by replacement count. Stateful group weighting and empirical risk minimisation use the same ordinal architecture. Physical denotes the reduced design. Forecasts are conditional on observable follow-up. No result measures causal safety or realised financial benefit.
+
+## Component and interval checks
+
+The component audit distinguishes a poor score at follow-up from a change measured on the same component. For 2025, eight new-poor structures had no baseline score for any component rated poor at follow-up. One appeared on the 5,000-place list. Annual rates include Wilson limits for incidence, precision and recall. State history gives event AP in three jurisdictions when their historical records are available. The missingness report counts blank categorical strings as missing. All 24 blank material codes occurred in date-ineligible pairs.
+
+The interval sensitivity file compares two exploratory ways of filling the last fifth of each list. The first sorts by interval width and then risk. The second sorts by threshold crossing and then risk. The primary reserve comparison in the fixed 16-test family sorts by crossing, upper endpoint and risk. Table 7 distinguishes width from the primary reserve rule. These alternatives are descriptive. The precision curves retain the full-inclusion point and every recall increment. Figure 10 omits the artificial precision of one for an empty list.
